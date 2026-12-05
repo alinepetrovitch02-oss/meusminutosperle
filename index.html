@@ -96,7 +96,7 @@ input,button,select,textarea{max-width:100%}
 /* Forca os dois totais lado a lado, inclusive em telas estreitas. */
 .cycle-total-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:column!important;width:100%!important}
 .cycle-total-grid>.cycle-total-card{min-width:0!important;width:100%!important}
-</style></head><body><main><div id="appVersion" aria-label="Versão do app" style="font-size:9px;line-height:1;opacity:.3;margin:2px 2px 0;letter-spacing:.3px;user-select:none">Versão 2.2</div><h1>MEUS MINUTOS<span id="profileNameTitle"></span></h1><nav class="nav" aria-label="Menu principal">
+</style></head><body><main><div id="appVersion" aria-label="Versão do app" style="font-size:9px;line-height:1;opacity:.3;margin:2px 2px 0;letter-spacing:.3px;user-select:none">Versão 2.3</div><h1>MEUS MINUTOS<span id="profileNameTitle"></span></h1><nav class="nav" aria-label="Menu principal">
 <button id="dashboardTab" class="nav-icon-button" type="button" aria-label="Painel" title="Painel">
 <img class="nav-icon" src="./icons/inicio.png" alt=""><span class="sr-only">Painel</span></button>
 <button id="historyTab" class="btn-secondary nav-icon-button" type="button" aria-label="Histórico" title="Histórico">
@@ -106,7 +106,7 @@ input,button,select,textarea{max-width:100%}
 <button id="officialHoursTab" class="official-nav btn-secondary nav-icon-button" type="button" aria-label="Consulta Oficial de Horas" title="Consulta Oficial de Horas">
 <img class="nav-icon" src="./icons/consulta-registros.png" alt=""><span class="sr-only">Consulta Oficial de Horas</span></button>
 </nav><div id="dashboardView">
-<section class="card lifetime-card"><div class="label">Resumo desde o início</div><div class="lifetime-grid"><div class="lifetime-metric"><div class="lifetime-value" id="lifeTotal">0 min</div><div class="lifetime-label">Minutos desde o início · total geral</div></div><div class="lifetime-metric"><div class="lifetime-value" id="lifePaid">0 min</div><div class="lifetime-label">Já foi pago</div></div></div></section>
+<section class="card lifetime-card"><div class="label">Resumo desde o início</div><div class="lifetime-grid"><div class="lifetime-metric"><div class="lifetime-value" id="lifeTotal">0 min</div><div class="lifetime-label">Minutos desde o início · total geral</div></div><div class="lifetime-metric"><div class="lifetime-value" id="lifePaid">0 min</div><div class="lifetime-label">Já foi pago</div></div><div class="lifetime-metric" style="grid-column:1/-1"><div class="lifetime-value" id="lifePendPay">0 min</div><div class="lifetime-label">Pendente de pagamento</div></div></div></section>
 <section class="grid"><div class="card green"><div class="label">Aceitas</div><div class="big" id="accepted"></div><div class="sub" id="acceptedMoney"></div></div><div class="card blue"><div class="label">Gravado total</div><div class="big" id="total"></div><div class="sub" id="hours"></div></div><div class="card yellow"><div class="label">Em análise</div><div class="big" id="pending"></div><div class="sub" id="pendingMoney"></div></div><div class="card red"><div class="label">Reprovadas</div><div class="big" id="rejected"></div><div class="sub" id="rejectedMoney">R$ 0,00</div></div></section>
 <section class="entry"><h2>Adicionar minutos</h2><div class="controls"><input id="recordInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 45"><button id="recordBtn">Adicionar</button></div><p class="hint">Use somente para minutos novos, ainda não registrados.</p></section>
 <section class="glass"><div class="line"><div class="daily-goal-heading"><strong>Meta diária</strong><button id="newDailyGoalBtn" class="btn-secondary" style="min-height:25px;padding:4px 7px;font-size:10px;border-radius:7px">Iniciar nova meta diária</button></div><strong id="dailyCount" class="progress-count"></strong></div><div class="progress"><div class="fill" id="dailyBar"></div></div><div class="line tiny"><span id="dailyLeft" class="left-text"></span><span id="dailyDone" class="done-text"></span></div></section>
@@ -115,6 +115,7 @@ input,button,select,textarea{max-width:100%}
 <div class="reset-row"><button id="undo" class="undo">Desfazer última ação</button></div></div><section id="officialHoursView" hidden><div class="history-head"><h2>Consulta Oficial de Horas</h2><button id="officialHoursBack" class="btn-secondary" type="button">Voltar</button></div><div class="official-panel-shell"><iframe id="officialHoursFrame" title="Painel Oficial de Horas" src="https://painel-oficial-horas.vercel.app" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section><section id="historyView" hidden><div class="history-head"><h2>Histórico</h2><button id="backToDashboard" class="btn-secondary">Voltar</button></div><div id="historyList"></div></section><section id="settingsView" hidden><div class="history-head"><h2>Configurações</h2><button id="settingsBack" class="btn-secondary">Voltar</button></div><section class="entry"><h2>Nome deste aparelho</h2><p class="settings-note">O nome aparece no topo do painel e fica salvo neste celular.</p><div class="settings-grid"><div><label for="profileNameInput">Nome</label><input id="profileNameInput" type="text" maxlength="40" autocomplete="name" placeholder="Seu nome"></div></div><div class="settings-actions"><button id="saveProfileNameBtn">Salvar nome</button></div></section>
 <section class="entry"><h2>Atualizar minutos desde o início</h2><p class="settings-note">Informe os totais acumulados. Os aceitos devem incluir os pagos, como no app Minutos; o painel mostra só os aceitos ainda não pagos.</p><div class="settings-grid"><div><label for="lifePaidInput">Minutos pagos</label><input id="lifePaidInput" type="number" min="0" step="1" inputmode="numeric"></div><div><label for="lifeAcceptedInput">Minutos aceitos (total desde o início, incluindo os pagos)</label><input id="lifeAcceptedInput" type="number" min="0" step="1" inputmode="numeric"></div><div><label for="lifeRejectedInput">Minutos reprovados</label><input id="lifeRejectedInput" type="number" min="0" step="1" inputmode="numeric"></div><div><label for="lifePendingInput">Minutos em análise</label><input id="lifePendingInput" type="number" min="0" step="1" inputmode="numeric"></div></div><div class="settings-actions"><button id="updateLifetimeBtn">Atualizar minutos</button></div></section>
 <section class="entry"><h2>Metas diária e do ciclo</h2><p class="settings-note">Defina quantos minutos deseja cumprir por dia e em cada ciclo. A meta do ciclo considera os minutos válidos (gravados menos recusados) e só reinicia quando você iniciar um novo ciclo manualmente.</p><div class="settings-grid"><div><label for="dailyGoalInput">Meta diária (minutos)</label><input id="dailyGoalInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 180"></div><div><label for="monthlyGoalInput">Meta do ciclo (minutos)</label><input id="monthlyGoalInput" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 3600"></div><div><label for="cycleCompletedInput">Minutos já concluídos no ciclo</label><input id="cycleCompletedInput" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 240"></div></div><p class="hint">Informe o total de minutos já concluídos no ciclo. Esse valor substitui o progresso exibido no momento da atualização; os novos minutos registrados depois serão acrescentados automaticamente, sem alterar seus lançamentos.</p><div class="settings-actions"><button id="saveGoalsBtn">Salvar metas</button></div></section>
+<section class="entry"><h2>Minutos pendentes de pagamento</h2><p class="settings-note">Use para minutos de ciclos já fechados que ainda não foram pagos. Eles saem das Aceitas e ficam separados até você marcar como pagos no Histórico.</p><div class="settings-grid"><div><label for="pendPayMin">Minutos pendentes de pagamento</label><input id="pendPayMin" type="number" min="1" step="1" inputmode="numeric"></div><div><label for="pendPayDate">Pagamento previsto em (opcional)</label><input id="pendPayDate" type="date"></div></div><div class="settings-actions"><button id="pendPayBtn" type="button">Adicionar</button></div></section>
 <section class="entry"><h2>Valores financeiros</h2><p class="settings-note">Altere o valor pago por hora (inicialmente US$ 5,50), a cotação do dólar e a taxa. Os valores do painel e dos pagamentos usarão estas configurações.</p><div class="settings-grid"><div><label for="hourlyRate">Valor por hora (US$)</label><input id="hourlyRate" type="text" inputmode="decimal" autocomplete="off" aria-label="Valor de pagamento por hora em dólares"></div><div><label for="dollarRate">Cotação do dólar (R$)</label><input id="dollarRate" type="text" inputmode="decimal" autocomplete="off" aria-label="Cotação do dólar em reais"></div><div><label for="feeRate">Taxa (%)</label><input id="feeRate" type="text" inputmode="decimal" autocomplete="off" aria-label="Taxa percentual"></div></div></section><section class="entry"><h2>Regras das metas</h2><p class="settings-note">A meta diária e a Meta do ciclo podem ser alteradas acima. O ciclo considera minutos válidos (gravados menos recusados), o progresso do ciclo é reiniciado pelo botão da própria meta no painel.</p></section><section class="entry"><h2>Atualizar app</h2><p class="settings-note">Busca a versão mais recente do painel. Seus dados (minutos, pagamentos, metas e histórico) não são apagados. É preciso estar com internet.</p><div class="settings-actions"><button id="updateAppBtn" type="button">Atualizar app</button></div></section><section class="entry"><h2>Zerar dados do app</h2><p class="settings-note">Apaga todos os minutos, pagamentos, histórico, metas e configurações salvos neste aparelho e recarrega o app. Não dá para desfazer.</p><div class="settings-actions"><button id="resetAppBtn" type="button" style="background:#b3261e;color:#fff">Zerar dados do app</button></div></section></section></main>
 <script>
 const C={hourly:5.5,dailyGoal:180},K='painelMinutosMii 🌸V1',FXK='painelMinutosCotacaoDolarV2',FEEK='painelMinutosTaxaV1',HOURK='painelMinutosValorHoraV1',DAILYK='painelMinutosMetaDiariaV1',MONTHLYK='painelMinutosMetaMensalV1';
@@ -178,13 +179,13 @@ document.getElementById('dashboardTab').onclick=()=>showView('dashboard');docume
 document.getElementById('newDailyGoalBtn').onclick=()=>{const before=snapshotState();const previous={daily:s.daily,day:s.day};s.last={type:'newDailyGoal',previous};s.daily=0;s.day=key();if(!saveOrRestore(before)){render();return}render()};
 function rolloverIfNeeded(){if(!s.cycleStartedAt)s.cycleStartedAt=new Date().toISOString();if(!Number.isSafeInteger(Number(s.cyclePaid))||Number(s.cyclePaid)<0)s.cyclePaid=0}
 function lifetimeRaw(){const archived=Array.isArray(s.history)?s.history:[];const paid=(Array.isArray(s.payments)?s.payments:[]).reduce((sum,p)=>sum+(Number(p.minutes)||0),0);const archivedAccepted=archived.reduce((sum,m)=>sum+(Number(m.accepted)||0),0);const archivedPending=archived.reduce((sum,m)=>sum+(Number(m.pending)||Math.max(0,(Number(m.total)||0)-(Number(m.accepted)||0)-(Number(m.rejected)||0))),0);const archivedRejected=archived.reduce((sum,m)=>sum+(Number(m.rejected)||0),0);return{paid,accepted:archivedAccepted+(Number(s.accepted)||0),pending:archivedPending+Math.max(0,(Number(s.total)||0)-(Number(s.accepted)||0)-(Number(s.rejected)||0)),rejected:archivedRejected+(Number(s.rejected)||0)}}
-function lifetimeTotals(){const raw=lifetimeRaw(),adjust=s.lifetimeAdjust&&typeof s.lifetimeAdjust==='object'?s.lifetimeAdjust:{};return{paid:Math.max(0,raw.paid+(Number(adjust.paid)||0)),accepted:Math.max(0,raw.accepted+(Number(adjust.accepted)||0)),pending:Math.max(0,raw.pending+(Number(adjust.pending)||0)),rejected:Math.max(0,raw.rejected+(Number(adjust.rejected)||0))}}
-function renderLifetime(){const totals=lifetimeTotals();const total=totals.paid+totals.accepted+totals.pending+totals.rejected;putMin('lifeTotal',total);putMin('lifePaid',totals.paid)}
+function lifetimeTotals(){const raw=lifetimeRaw(),adjust=s.lifetimeAdjust&&typeof s.lifetimeAdjust==='object'?s.lifetimeAdjust:{};return{paid:Math.max(0,raw.paid+(Number(adjust.paid)||0)),accepted:Math.max(0,raw.accepted+(Number(adjust.accepted)||0)),pending:Math.max(0,raw.pending+(Number(adjust.pending)||0)),rejected:Math.max(0,raw.rejected+(Number(adjust.rejected)||0)),pendPay:(Array.isArray(s.pendingPayments)?s.pendingPayments:[]).reduce((sum,p)=>sum+(Number(p&&p.minutes)||0),0)}}
+function renderLifetime(){const totals=lifetimeTotals();const total=totals.paid+totals.accepted+totals.pending+totals.rejected+totals.pendPay;putMin('lifeTotal',total);putMin('lifePaid',totals.paid);putMin('lifePendPay',totals.pendPay)}
 function currentCyclePending(){return Math.max(0,(Number(s.total)||0)-(Number(s.accepted)||0)-(Number(s.rejected)||0))}
 function currentCycleNewlyPaid(){const cycleId='cycle-'+(s.cycleStartedAt||'legacy');return(Array.isArray(s.payments)?s.payments:[]).reduce((sum,p)=>sum+(p&&p.cycleId===cycleId&&p.alreadyExcluded===false?Math.max(0,Number(p.minutes)||0):0),0)}
-function render(){rolloverIfNeeded();const lifetime=lifetimeTotals();const lifetimeTotal=lifetime.paid+lifetime.accepted+lifetime.pending+lifetime.rejected;renderLifetime();const pending=lifetime.pending,operationalTotal=lifetime.accepted+pending+lifetime.rejected;const a=calc(lifetime.accepted),q=calc(pending),r=calc(lifetime.rejected);putMin('accepted',lifetime.accepted);document.getElementById('acceptedMoney').innerHTML=us(a.u)+' · '+br(a.g)+'<br>Líquido: '+br(a.n);putMin('total',operationalTotal);put('hours','Equivale a '+(operationalTotal/60).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' h');putMin('pending',pending);document.getElementById('pendingMoney').innerHTML=us(q.u)+' · '+br(q.g)+'<br>Líquido: '+br(q.n);putMin('rejected',lifetime.rejected);put('rejectedMoney',br(r.g));put('dailyCount',fmtMin(s.daily)+' / '+fmtMin(C.dailyGoal)+' min');put('dailyDone','Feitos: '+fmtMin(s.daily)+' min');put('dailyLeft','Faltam: '+fmtMin(Math.max(0,C.dailyGoal-s.daily))+' min');document.getElementById('dailyBar').style.width=Math.min(100,s.daily/C.dailyGoal*100)+'%';const goal=monthlyGoal(),monthlyRecorded=cycleProgress(),monthlyPct=monthlyRecorded/goal*100;put('monthlyGoalCaption','Meta configurada de '+fmtMin(goal)+' minutos válidos neste ciclo');put('monthlyCount',fmtMin(monthlyRecorded)+' / '+fmtMin(goal)+' min');put('monthlyPct',monthlyPct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% concluído');const monthlyRemaining=Math.max(0,goal-monthlyRecorded);put('monthlyLeft','Faltam '+fmtMin(monthlyRemaining)+' min');const paceEl=document.getElementById('monthlyDailyPace');if(monthlyRemaining===0)paceEl.textContent='Meta do ciclo atingida!';else paceEl.textContent=fmtMin(monthlyRemaining)+' minutos válidos restantes para concluir o ciclo.';document.getElementById('monthlyBar').style.width=Math.min(100,Math.max(0,monthlyPct))+'%';
+function render(){rolloverIfNeeded();const lifetime=lifetimeTotals();const lifetimeTotal=lifetime.paid+lifetime.accepted+lifetime.pending+lifetime.rejected+lifetime.pendPay;renderLifetime();const pending=lifetime.pending,operationalTotal=lifetime.accepted+pending+lifetime.rejected+lifetime.pendPay;const a=calc(lifetime.accepted),q=calc(pending),r=calc(lifetime.rejected);putMin('accepted',lifetime.accepted);document.getElementById('acceptedMoney').innerHTML=us(a.u)+' · '+br(a.g)+'<br>Líquido: '+br(a.n);putMin('total',operationalTotal);put('hours','Equivale a '+(operationalTotal/60).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' h');putMin('pending',pending);document.getElementById('pendingMoney').innerHTML=us(q.u)+' · '+br(q.g)+'<br>Líquido: '+br(q.n);putMin('rejected',lifetime.rejected);put('rejectedMoney',br(r.g));put('dailyCount',fmtMin(s.daily)+' / '+fmtMin(C.dailyGoal)+' min');put('dailyDone','Feitos: '+fmtMin(s.daily)+' min');put('dailyLeft','Faltam: '+fmtMin(Math.max(0,C.dailyGoal-s.daily))+' min');document.getElementById('dailyBar').style.width=Math.min(100,s.daily/C.dailyGoal*100)+'%';const goal=monthlyGoal(),monthlyRecorded=cycleProgress(),monthlyPct=monthlyRecorded/goal*100;put('monthlyGoalCaption','Meta configurada de '+fmtMin(goal)+' minutos válidos neste ciclo');put('monthlyCount',fmtMin(monthlyRecorded)+' / '+fmtMin(goal)+' min');put('monthlyPct',monthlyPct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% concluído');const monthlyRemaining=Math.max(0,goal-monthlyRecorded);put('monthlyLeft','Faltam '+fmtMin(monthlyRemaining)+' min');const paceEl=document.getElementById('monthlyDailyPace');if(monthlyRemaining===0)paceEl.textContent='Meta do ciclo atingida!';else paceEl.textContent=fmtMin(monthlyRemaining)+' minutos válidos restantes para concluir o ciclo.';document.getElementById('monthlyBar').style.width=Math.min(100,Math.max(0,monthlyPct))+'%';
   // Totais estimados: aprovado = minutos aceitos; "se tudo for aceito" = aceitos + em análise.
-  const acceptedFinancial=calc(lifetime.accepted),potentialFinancial=calc(lifetime.accepted+lifetime.pending);const acceptedValue=document.getElementById('cycleAcceptedValue'),potentialValue=document.getElementById('cycleRecordedValue');acceptedValue.querySelector('.cycle-total-usd').textContent=us(acceptedFinancial.u);acceptedValue.querySelector('.cycle-total-brl').textContent=br(acceptedFinancial.n);potentialValue.querySelector('.cycle-total-usd').textContent=us(potentialFinancial.u);potentialValue.querySelector('.cycle-total-brl').textContent=br(potentialFinancial.n)}
+  const acceptedFinancial=calc(lifetime.accepted+lifetime.pendPay),potentialFinancial=calc(lifetime.accepted+lifetime.pendPay+lifetime.pending);const acceptedValue=document.getElementById('cycleAcceptedValue'),potentialValue=document.getElementById('cycleRecordedValue');acceptedValue.querySelector('.cycle-total-usd').textContent=us(acceptedFinancial.u);acceptedValue.querySelector('.cycle-total-brl').textContent=br(acceptedFinancial.n);potentialValue.querySelector('.cycle-total-usd').textContent=us(potentialFinancial.u);potentialValue.querySelector('.cycle-total-brl').textContent=br(potentialFinancial.n)}
 function validWholeNumber(raw){if(String(raw).trim()==='')return null;const n=Number(raw);return Number.isSafeInteger(n)&&n>=0?n:null}
 function addRecord(){const f=document.getElementById('recordInput'),n=validWholeNumber(f.value);if(n===null||n<1){alert('Informe um número inteiro de minutos maior que zero.');f.focus();return}const before=snapshotState();const previous={total:s.total,daily:s.daily};if(s.total+n>Number.MAX_SAFE_INTEGER||s.daily+n>Number.MAX_SAFE_INTEGER){alert('Esse valor é muito alto.');return}s.total+=n;s.daily+=n;s.records.push({minutes:n,date:new Date().toISOString()});s.last={type:'record',previous,recordsLength:s.records.length-1,day:key()};if(!saveOrRestore(before)){render();return}f.value='';render()}
 document.getElementById('recordBtn').onclick=addRecord;document.getElementById('recordInput').addEventListener('keydown',e=>{if(e.key==='Enter')addRecord()});
@@ -232,6 +233,97 @@ document.getElementById('updateAppBtn').addEventListener('click',async()=>{
     pend.value=Math.max(0,bp-(a-ba)-(r-br));
   }
   acc.addEventListener('input',autoPending);rej.addEventListener('input',autoPending);
+})();
+</script>
+<script>
+(function(){
+function list(){if(!Array.isArray(s.pendingPayments))s.pendingPayments=[];return s.pendingPayments}
+function adjustBy(from,sign){const adj=s.lifetimeAdjust&&typeof s.lifetimeAdjust==='object'?s.lifetimeAdjust:{paid:0,accepted:0,pending:0,rejected:0};adj.accepted=(Number(adj.accepted)||0)+sign*(Number(from&&from.accepted)||0);adj.pending=(Number(adj.pending)||0)+sign*(Number(from&&from.pending)||0);s.lifetimeAdjust=adj}
+document.getElementById('pendPayBtn').onclick=function(){
+  const inp=document.getElementById('pendPayMin'),dateEl=document.getElementById('pendPayDate'),n=validWholeNumber(inp.value);
+  if(n===null||n<1){alert('Informe um número inteiro de minutos maior que zero.');inp.focus();return}
+  const L=lifetimeTotals(),fromA=Math.min(L.accepted,n),fromP=Math.min(L.pending,n-fromA);
+  if(fromA+fromP<n){alert('Esses minutos ultrapassam o total disponível entre Aceitas ('+fmtMin(L.accepted)+' min) e Em análise ('+fmtMin(L.pending)+' min). Atualize antes os minutos desde o início.');return}
+  const before=snapshotState(),f=calc(n);
+  list().push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),minutes:n,date:new Date().toISOString(),payDate:dateEl.value||'',usd:f.u,gross:f.g,net:f.n,fx,fee,from:{accepted:fromA,pending:fromP}});
+  adjustBy({accepted:fromA,pending:fromP},-1);
+  if(!saveOrRestore(before)){render();return}
+  inp.value='';dateEl.value='';render();alert(fmtMin(n)+' minutos adicionados como pendentes de pagamento.');
+};
+const _rh=renderHistory;
+renderHistory=function(){_rh();pendCard();undoButtons()};
+function undoButtons(){
+  const root=document.getElementById('historyList'),paidCard=root.lastElementChild;
+  if(!paidCard)return;
+  const rows=paidCard.querySelectorAll('details.history-details > div > .history-item');
+  const pays=(Array.isArray(s.payments)?s.payments:[]).slice().reverse();
+  rows.forEach((row,i)=>{
+    const p=pays[i];if(!p||!p.fromPendingPayment)return;
+    const tag=document.createElement('div');tag.className='tiny';tag.innerHTML='<span class="done-text">Veio de pendente de pagamento</span>';
+    const btn=document.createElement('button');btn.type='button';btn.className='btn-secondary';btn.style.minHeight='34px';btn.textContent='Desfazer (voltar para pendente)';
+    btn.onclick=()=>{
+      const orig=p.fromPendingPayment;
+      if((Number(p.minutes)||0)!==(Number(orig.minutes)||0)){alert('Este pagamento foi alterado depois de marcado como pago. Ajuste pelos minutos pagos em Configurações.');return}
+      if(!confirm('Desfazer? Os '+fmtMin(orig.minutes)+' minutos saem de "Minutos pagos" e voltam para pendentes de pagamento.'))return;
+      const before=snapshotState(),idx=s.payments.indexOf(p);if(idx<0)return;
+      s.payments.splice(idx,1);list().push(JSON.parse(JSON.stringify(orig)));
+      if(!saveOrRestore(before)){renderHistory();render();return}renderHistory();render();
+    };
+    row.append(tag,btn);
+  });
+}
+function pendCard(){
+  const root=document.getElementById('historyList'),items=list();
+  const sum=k=>items.reduce((a,p)=>a+(Number(p[k])||0),0);
+  const card=document.createElement('article');card.className='history-card';
+  card.innerHTML='<h3>Minutos pendentes de pagamento</h3><div class="history-grid"></div>';
+  const grid=card.querySelector('.history-grid');
+  [['Total de minutos pendentes',fmtMin(sum('minutes'))+' min'],['Em dólar',us(sum('usd'))],['Valor sem taxa',br(sum('gross'))],['Valor com taxa',br(sum('net'))]].forEach(([l,v])=>{const it=document.createElement('div');it.className='history-item';const sp=document.createElement('span');sp.textContent=l;const st=document.createElement('strong');st.textContent=v;it.append(sp,st);grid.appendChild(it)});
+  const det=document.createElement('details');det.className='history-details';
+  const sm=document.createElement('summary');sm.textContent='Histórico de pendentes de pagamento ('+items.length+')';det.appendChild(sm);
+  if(!items.length){const e=document.createElement('p');e.className='hint';e.textContent='Nenhum minuto pendente de pagamento.';det.appendChild(e)}
+  else{
+    const wrap=document.createElement('div');wrap.style.cssText='display:grid;gap:7px';
+    items.slice().reverse().forEach(p=>{
+      const row=document.createElement('div');row.className='history-item';row.style.cssText='display:grid;gap:7px';
+      const title=document.createElement('strong');title.textContent=fmtMin(p.minutes)+' min pendentes de pagamento';
+      const st=document.createElement('div');st.className='tiny';const stTxt=document.createElement('span');stTxt.className='left-text';stTxt.textContent='Pendente de pagamento';st.appendChild(stTxt);if(p.payDate){const q=p.payDate.split('-');st.appendChild(document.createTextNode(' · previsto para '+q[2]+'/'+q[1]+'/'+q[0]))}
+      const dl=document.createElement('label');dl.textContent='Pagamento previsto';dl.style.fontSize='11px';
+      const di=document.createElement('input');di.type='date';di.value=p.payDate||'';di.style.cssText='width:100%;padding:8px';dl.appendChild(di);
+      const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';
+      const vins=[];
+      [['US$','usd'],['R$ sem taxa','gross'],['R$ líquido','net']].forEach(([lt,k])=>{const w=document.createElement('label');w.textContent=lt;w.style.cssText='font-size:10px;color:#c4c7d0';const i=document.createElement('input');i.type='number';i.step='0.01';i.min='0';i.inputMode='decimal';i.value=(Number(p[k])||0).toFixed(2);i.style.cssText='width:100%;padding:7px 5px;font-size:13px';w.appendChild(i);fields.appendChild(w);vins.push(i)});
+      const save=document.createElement('button');save.type='button';save.textContent='Salvar alterações';save.className='btn-secondary';save.style.minHeight='34px';
+      save.onclick=()=>{
+        const vals=vins.map(x=>Number(x.value));
+        if(vals.some(v=>!Number.isFinite(v)||v<0)){alert('Informe valores válidos iguais ou maiores que zero.');return}
+        const before=snapshotState();p.payDate=di.value||'';[p.usd,p.gross,p.net]=vals;
+        if(!saveOrRestore(before)){renderHistory();return}renderHistory();render();
+      };
+      const pay=document.createElement('button');pay.type='button';pay.textContent='Marcar como pago';pay.style.minHeight='34px';
+      pay.onclick=()=>{
+        if(!confirm('Marcar '+fmtMin(p.minutes)+' minutos como pagos? Eles passam para "Minutos pagos".'))return;
+        const before=snapshotState();
+        if(!Array.isArray(s.payments))s.payments=[];
+        s.payments.push({minutes:Number(p.minutes)||0,date:new Date().toISOString(),usd:Number(p.usd)||0,gross:Number(p.gross)||0,net:Number(p.net)||0,fx:p.fx||fx,fee:(p.fee===undefined?fee:p.fee),cycleId:'cycle-'+(s.cycleStartedAt||'legacy'),alreadyExcluded:true,fromPendingPayment:JSON.parse(JSON.stringify(p))});
+        s.pendingPayments=list().filter(x=>x.id!==p.id);
+        if(!saveOrRestore(before)){renderHistory();render();return}renderHistory();render();alert('Marcado como pago. Se foi sem querer, use "Desfazer" no Histórico de pagamentos (em Minutos pagos).');
+      };
+      const rm=document.createElement('button');rm.type='button';rm.textContent='Remover';rm.className='remove-record';
+      rm.onclick=()=>{
+        if(!confirm('Remover este lançamento? Os '+fmtMin(p.minutes)+' minutos voltam para Aceitas.'))return;
+        const before=snapshotState();adjustBy(p.from,1);s.pendingPayments=list().filter(x=>x.id!==p.id);
+        if(!saveOrRestore(before)){renderHistory();render();return}renderHistory();render();
+      };
+      const btns=document.createElement('div');btns.style.cssText='display:flex;gap:6px;flex-wrap:wrap';btns.append(save,pay,rm);
+      row.append(title,st,dl,fields,btns);wrap.appendChild(row);
+    });
+    det.appendChild(wrap);
+  }
+  card.appendChild(det);
+  root.insertBefore(card,root.lastElementChild);
+}
+render();
 })();
 </script>
 </body></html>
