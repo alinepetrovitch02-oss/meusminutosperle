@@ -186,7 +186,7 @@ function currentCyclePending(){return Math.max(0,(Number(s.total)||0)-(Number(s.
 function currentCycleNewlyPaid(){const cycleId='cycle-'+(s.cycleStartedAt||'legacy');return(Array.isArray(s.payments)?s.payments:[]).reduce((sum,p)=>sum+(p&&p.cycleId===cycleId&&p.alreadyExcluded===false?Math.max(0,Number(p.minutes)||0):0),0)}
 function render(){rolloverIfNeeded();const lifetime=lifetimeTotals();const lifetimeTotal=lifetime.paid+lifetime.accepted+lifetime.pending+lifetime.rejected+lifetime.pendPay;renderLifetime();const pending=lifetime.pending,operationalTotal=lifetime.accepted+pending+lifetime.rejected+lifetime.pendPay;const a=calc(lifetime.accepted),q=calc(pending),r=calc(lifetime.rejected);putMin('accepted',lifetime.accepted);document.getElementById('acceptedMoney').innerHTML=us(a.u)+' · '+br(a.g)+'<br>Líquido: '+br(a.n);putMin('total',operationalTotal);put('hours','Equivale a '+(operationalTotal/60).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' h');putMin('pending',pending);document.getElementById('pendingMoney').innerHTML=us(q.u)+' · '+br(q.g)+'<br>Líquido: '+br(q.n);putMin('rejected',lifetime.rejected);put('rejectedMoney',br(r.g));put('dailyCount',fmtMin(s.daily)+' / '+fmtMin(C.dailyGoal)+' min');put('dailyDone','Feitos: '+fmtMin(s.daily)+' min');put('dailyLeft','Faltam: '+fmtMin(Math.max(0,C.dailyGoal-s.daily))+' min');document.getElementById('dailyBar').style.width=Math.min(100,s.daily/C.dailyGoal*100)+'%';const goal=monthlyGoal(),monthlyRecorded=cycleProgress(),monthlyPct=monthlyRecorded/goal*100;put('monthlyGoalCaption','Meta configurada de '+fmtMin(goal)+' minutos válidos neste ciclo');put('monthlyCount',fmtMin(monthlyRecorded)+' / '+fmtMin(goal)+' min');put('monthlyPct',monthlyPct.toLocaleString('pt-BR',{maximumFractionDigits:2})+'% concluído');const monthlyRemaining=Math.max(0,goal-monthlyRecorded);put('monthlyLeft','Faltam '+fmtMin(monthlyRemaining)+' min');const paceEl=document.getElementById('monthlyDailyPace');if(monthlyRemaining===0)paceEl.textContent='Meta do ciclo atingida!';else paceEl.textContent=fmtMin(monthlyRemaining)+' minutos válidos restantes para concluir o ciclo.';document.getElementById('monthlyBar').style.width=Math.min(100,Math.max(0,monthlyPct))+'%';
   // Totais estimados: aprovado = minutos aceitos; "se tudo for aceito" = aceitos + em análise.
-  const acceptedFinancial=calc(lifetime.accepted+lifetime.pendPay),potentialFinancial=calc(lifetime.accepted+lifetime.pendPay+lifetime.pending);const acceptedValue=document.getElementById('cycleAcceptedValue'),potentialValue=document.getElementById('cycleRecordedValue');acceptedValue.querySelector('.cycle-total-usd').textContent=us(acceptedFinancial.u);acceptedValue.querySelector('.cycle-total-brl').textContent=br(acceptedFinancial.n);potentialValue.querySelector('.cycle-total-usd').textContent=us(potentialFinancial.u);potentialValue.querySelector('.cycle-total-brl').textContent=br(potentialFinancial.n)}
+  const acceptedFinancial=calc(lifetime.accepted),potentialFinancial=calc(lifetime.accepted+lifetime.pending);const acceptedValue=document.getElementById('cycleAcceptedValue'),potentialValue=document.getElementById('cycleRecordedValue');acceptedValue.querySelector('.cycle-total-usd').textContent=us(acceptedFinancial.u);acceptedValue.querySelector('.cycle-total-brl').textContent=br(acceptedFinancial.n);potentialValue.querySelector('.cycle-total-usd').textContent=us(potentialFinancial.u);potentialValue.querySelector('.cycle-total-brl').textContent=br(potentialFinancial.n)}
 function validWholeNumber(raw){if(String(raw).trim()==='')return null;const n=Number(raw);return Number.isSafeInteger(n)&&n>=0?n:null}
 function addRecord(){const f=document.getElementById('recordInput'),n=validWholeNumber(f.value);if(n===null||n<1){alert('Informe um número inteiro de minutos maior que zero.');f.focus();return}const before=snapshotState();const previous={total:s.total,daily:s.daily};if(s.total+n>Number.MAX_SAFE_INTEGER||s.daily+n>Number.MAX_SAFE_INTEGER){alert('Esse valor é muito alto.');return}s.total+=n;s.daily+=n;s.records.push({minutes:n,date:new Date().toISOString()});s.last={type:'record',previous,recordsLength:s.records.length-1,day:key()};if(!saveOrRestore(before)){render();return}f.value='';render()}
 document.getElementById('recordBtn').onclick=addRecord;document.getElementById('recordInput').addEventListener('keydown',e=>{if(e.key==='Enter')addRecord()});
@@ -198,7 +198,30 @@ document.getElementById('undo').onclick=()=>{if(!s.last){alert('Não há nenhuma
 function promptInitialMinutes(question){while(true){const raw=prompt(question,'0');if(raw===null)return null;const value=String(raw).trim();if(value!==''&&/^\d+$/.test(value)&&Number.isSafeInteger(Number(value)))return Number(value);alert('Informe um número inteiro de minutos igual ou maior que zero.')}}
 function promptInitialGoal(question){while(true){const raw=prompt(question,'0');if(raw===null)return null;const value=String(raw).trim();if(value!==''&&/^\d+$/.test(value)&&Number.isSafeInteger(Number(value))&&Number(value)>0)return Number(value);alert('Informe uma meta em minutos maior que zero.')}}
 function runFirstAccessSetup(){if(hadSavedState)return;try{if(localStorage.getItem(FIRSTSETUPK)==='1')return}catch(e){}while(true){const total=promptInitialMinutes('Quantos minutos você tem gravados desde o início na Perle?');if(total===null)return;const paid=promptInitialMinutes('Quantos desses minutos já foram pagos?');if(paid===null)return;const pending=promptInitialMinutes('Quantos desses minutos estão em análise?');if(pending===null)return;const today=promptInitialMinutes('Quantos desses minutos foram gravados hoje? (para que seja adicionado na meta diária)');if(today===null)return;const rejected=promptInitialMinutes('Quantos desses minutos foram rejeitados?');if(rejected===null)return;const dailyGoalAnswer=promptInitialGoal('Qual sua meta diária em minutos?');if(dailyGoalAnswer===null)return;const monthlyGoalAnswer=promptInitialGoal('Qual sua meta mensal em minutos?');if(monthlyGoalAnswer===null)return;const cycleCompletedAnswer=promptInitialMinutes('Dessa sua meta do ciclo, quanto você já concluiu? (em minutos)');if(cycleCompletedAnswer===null)return;if(paid+pending+rejected>total||today>total){alert('A soma de minutos pagos, em análise e rejeitados não pode ultrapassar os minutos gravados desde o início. Os minutos de hoje também não podem ultrapassar o total geral. Vamos informar os valores novamente.');continue}const accepted=total-paid-pending-rejected;s.total=total-paid;s.accepted=accepted;s.rejected=rejected;s.daily=today;s.day=key();C.dailyGoal=dailyGoalAnswer;monthlyGoalMinutes=monthlyGoalAnswer;try{localStorage.setItem(DAILYK,String(dailyGoalAnswer));localStorage.setItem(MONTHLYK,String(monthlyGoalAnswer))}catch(e){alert('Não foi possível salvar as metas neste aparelho.');return}if(!Array.isArray(s.records))s.records=[];if(!Array.isArray(s.payments))s.payments=[];if(paid>0){const financial=calc(paid),date=new Date().toISOString();s.payments.push({minutes:paid,date,usd:financial.u,gross:financial.g,net:financial.n,fx,fee,cycleId:'cycle-'+(s.cycleStartedAt||date),alreadyExcluded:true})}s.cyclePaid=paid;s.cycleManualMinutes=cycleCompletedAnswer;s.cycleManualTrackedSnapshot=cycleTrackedMinutes();s.cycleStartedAt=new Date().toISOString();if(!save())return;try{localStorage.setItem(FIRSTSETUPK,'1')}catch(e){}alert('Configuração inicial concluída! Os minutos restantes foram registrados como aceitos (não pagos).');return}}
-let persistStartupState=!initialSetupPending;try{if(localStorage.getItem(FIRSTSETUPK)==='1')persistStartupState=true}catch(e){}runFirstAccessSetup();try{if(localStorage.getItem(FIRSTSETUPK)==='1')persistStartupState=true}catch(e){}if(persistStartupState)save();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+let persistStartupState=!initialSetupPending;try{if(localStorage.getItem(FIRSTSETUPK)==='1')persistStartupState=true}catch(e){}runFirstAccessSetup();try{if(localStorage.getItem(FIRSTSETUPK)==='1')persistStartupState=true}catch(e){}if(persistStartupState)save();render();
+// Pergunta uma única vez, na próxima abertura do painel, se deseja adotar a cotação sugerida.
+(function(){
+  const promptKey='painelMinutosCotacao570PerguntadaV1';
+  try{if(localStorage.getItem(promptKey)==='1')return;}catch(e){return;}
+  const accepted=confirm('Deseja atualizar o valor do dólar para a cotação sugerida?\n\nCotação sugerida: R$ 5,70\n\nSe escolher OK, a nova cotação será aplicada aos cálculos futuros e aos minutos que ainda estiverem pendentes de pagamento. Os pagamentos já realizados não serão alterados.');
+  try{localStorage.setItem(promptKey,'1');}catch(e){}
+  if(!accepted)return;
+  const before=snapshotState(),previousFx=fx,nextFx=5.70;
+  try{
+    (Array.isArray(s.pendingPayments)?s.pendingPayments:[]).forEach(p=>{
+      const minutes=Number(p.minutes)||0,usd=minutes/60*C.hourly,gross=usd*nextFx,recordFee=p.fee===undefined?fee:Number(p.fee);
+      p.fx=nextFx;p.usd=usd;p.gross=gross;p.net=gross*(1-recordFee);
+    });
+    fx=nextFx;localStorage.setItem(FXK,String(nextFx));
+    if(!save()){s=before;fx=previousFx;localStorage.setItem(FXK,String(previousFx));}
+  }catch(e){
+    s=before;fx=previousFx;
+    try{localStorage.setItem(FXK,String(previousFx))}catch(ignore){}
+    alert('Não foi possível salvar a nova cotação. A cotação anterior e os valores pendentes foram mantidos.');
+  }
+  render();
+})();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script><script>
 document.getElementById('resetAppBtn').addEventListener('click',function(){
 if(!confirm('Tem certeza? Todos os dados do app neste aparelho serão apagados e não poderão ser recuperados.'))return;
@@ -208,12 +231,12 @@ location.reload();
 });
 </script>
 <script>
-document.getElementById('updateAppBtn').addEventListener('click',async()=>{
+async function executarAtualizacaoApp(pedirConfirmacao){
   const btn=document.getElementById('updateAppBtn');
-  if(!confirm('Atualizar o app para a versão mais recente? Seus dados não serão apagados.'))return;
+  if(pedirConfirmacao&&!confirm('O aplicativo teve uma nova atualização. Deseja fazer isso agora?'))return;
   btn.disabled=true;const label=btn.textContent;btn.textContent='Verificando...';
   try{
-    // só limpa o cache se a internet estiver funcionando; senão o app poderia ficar sem abrir
+    // Só limpa o cache se a internet estiver funcionando; assim o app não fica sem abrir offline.
     const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});
     if(!r.ok)throw new Error('offline');
   }catch(e){alert('Não foi possível conectar. Verifique a internet e tente de novo. Nada foi alterado.');btn.disabled=false;btn.textContent=label;return}
@@ -222,7 +245,8 @@ document.getElementById('updateAppBtn').addEventListener('click',async()=>{
     if(window.caches){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)))}
   }catch(e){}
   location.replace(location.pathname+'?atualizado='+Date.now());
-});
+}
+document.getElementById('updateAppBtn').addEventListener('click',()=>executarAtualizacaoApp(true));
 </script>
 <script>
 // Ao aumentar "aceitos" (ou "reprovados"), os minutos saem automaticamente de "Em análise".
@@ -298,14 +322,17 @@ function pendCard(){
     items.slice().reverse().forEach(p=>{
       const row=document.createElement('div');row.className='history-item';row.style.cssText='display:grid;gap:7px';
       const title=document.createElement('strong');title.textContent=fmtMin(p.minutes)+' min pendentes de pagamento';
-      const st=document.createElement('div');st.className='tiny';const stTxt=document.createElement('span');stTxt.className='left-text';stTxt.textContent='Pendente de pagamento';st.appendChild(stTxt);            const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';
+      const st=document.createElement('div');st.className='tiny';const stTxt=document.createElement('span');stTxt.className='left-text';stTxt.textContent='Pendente de pagamento';st.appendChild(stTxt);            const fxWrap=document.createElement('label');fxWrap.textContent='Cotação do dólar (R$)';fxWrap.style.cssText='display:block;font-size:10px;color:#c4c7d0';
+      const fxInput=document.createElement('input');fxInput.type='number';fxInput.step='0.0001';fxInput.min='0.0001';fxInput.inputMode='decimal';fxInput.value=(Number(p.fx)||fx).toFixed(4);fxInput.style.cssText='width:100%;padding:7px 8px;font-size:13px';fxWrap.appendChild(fxInput);
+      const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';
       const vins=[];
       [['US$','usd'],['R$ sem taxa','gross'],['R$ líquido','net']].forEach(([lt,k])=>{const w=document.createElement('label');w.textContent=lt;w.style.cssText='font-size:10px;color:#c4c7d0';const i=document.createElement('input');i.type='number';i.step='0.01';i.min='0';i.inputMode='decimal';i.value=(Number(p[k])||0).toFixed(2);i.style.cssText='width:100%;padding:7px 5px;font-size:13px';w.appendChild(i);fields.appendChild(w);vins.push(i)});
+      fxInput.addEventListener('change',()=>{const rate=Number(fxInput.value);if(!Number.isFinite(rate)||rate<=0)return;const usd=(Number(p.minutes)||0)/60*C.hourly,gross=usd*rate,net=gross*(1-(p.fee===undefined?fee:Number(p.fee)));vins[0].value=usd.toFixed(2);vins[1].value=gross.toFixed(2);vins[2].value=net.toFixed(2)});
       const save=document.createElement('button');save.type='button';save.textContent='Salvar alterações';save.className='btn-secondary';save.style.minHeight='34px';
       save.onclick=()=>{
-        const vals=vins.map(x=>Number(x.value));
-        if(vals.some(v=>!Number.isFinite(v)||v<0)){alert('Informe valores válidos iguais ou maiores que zero.');return}
-        const before=snapshotState();[p.usd,p.gross,p.net]=vals;
+        const rate=Number(fxInput.value),vals=vins.map(x=>Number(x.value));
+        if(!Number.isFinite(rate)||rate<=0||vals.some(v=>!Number.isFinite(v)||v<0)){alert('Informe uma cotação e valores válidos iguais ou maiores que zero.');return}
+        const before=snapshotState();p.fx=rate;[p.usd,p.gross,p.net]=vals;
         if(!saveOrRestore(before)){renderHistory();return}renderHistory();render();
       };
       const pay=document.createElement('button');pay.type='button';pay.textContent='Marcar como pago';pay.style.minHeight='34px';
@@ -324,7 +351,7 @@ function pendCard(){
         if(!saveOrRestore(before)){renderHistory();render();return}renderHistory();render();
       };
       const btns=document.createElement('div');btns.style.cssText='display:flex;gap:6px;flex-wrap:wrap';btns.append(save,pay,rm);
-      row.append(title,st,fields,btns);wrap.appendChild(row);
+      row.append(title,st,fxWrap,fields,btns);wrap.appendChild(row);
     });
     det.appendChild(wrap);
   }
@@ -332,6 +359,15 @@ function pendCard(){
   root.insertBefore(card,root.lastElementChild);
 }
 render();
+})();
+</script>
+<script>
+// Aviso de atualização exibido uma única vez nesta versão, na próxima abertura do app.
+(function(){
+  const promptKey='painelMinutosNovaAtualizacaoPerleV1';
+  try{if(localStorage.getItem(promptKey)==='1')return;localStorage.setItem(promptKey,'1');}
+  catch(e){return;}
+  if(confirm('O aplicativo teve uma nova atualização. Deseja fazer isso agora?'))executarAtualizacaoApp(false);
 })();
 </script>
 </body></html>
