@@ -241,9 +241,9 @@ let persistStartupState=!initialSetupPending;try{if(localStorage.getItem(FIRSTSE
 // Aviso de nova atualização: a chave V4 identifica esta publicação; incremente em cada nova versão.
 (async function(){
   const platformSuffix=(typeof SFX!=='undefined'?SFX:'');
-  const updatePromptKey='painelMinutosNovaAtualizacaoPerguntadaV7'+platformSuffix;
+  const updatePromptKey='painelMinutosNovaAtualizacaoPerguntadaV8'+platformSuffix;
   try{if(localStorage.getItem(updatePromptKey)==='1')return;}catch(e){return;}
-  const accepted=confirm('✨ NOVA ATUALIZAÇÃO DO MEUS MINUTOS!\\n\\nHá uma nova versão disponível para o aplicativo.\\n\\nDeseja atualizar agora? Seus minutos, pagamentos, metas e histórico serão preservados.');
+  const accepted=confirm('✨ NOVA ATUALIZAÇÃO DO MEUS MINUTOS!\n\nHá uma nova versão disponível para o aplicativo.\n\nDeseja atualizar agora? Seus minutos, pagamentos, metas e histórico serão preservados.');
   try{localStorage.setItem(updatePromptKey,'1');}catch(e){}
   if(!accepted)return;
   try{
